@@ -1,0 +1,72 @@
+[
+  {
+    "id": "vague-site",
+    "request": "Build a modern website quickly.",
+    "expected_confirmed": ["website"],
+    "expected_unclear": ["modern", "quickly"],
+    "expected_missing": ["budget", "timeline", "pages", "features"]
+  },
+  {
+    "id": "bakery",
+    "request": "Our bakery needs a home page, menu page and contact page. The menu should show item prices. We'd like a clean design. Please send the first draft by 15 June. We will supply the photos.",
+    "expected_confirmed": ["home page", "menu page", "contact page", "item prices", "15 June", "supply the photos"],
+    "expected_unclear": ["clean"],
+    "expected_missing": ["budget", "platform", "acceptance_criteria"]
+  },
+  {
+    "id": "inventory",
+    "request": "We need an inventory dashboard for warehouse staff. It must show stock counts and allow CSV export. The budget is $8,000. Our operations lead will approve the data mapping. We need it fast.",
+    "expected_confirmed": ["inventory dashboard", "warehouse staff", "stock counts", "CSV export", "$8,000", "approve the data mapping"],
+    "expected_unclear": ["fast"],
+    "expected_missing": ["timeline", "platform", "acceptance_criteria"]
+  },
+  {
+    "id": "mobile",
+    "request": "Build an Android app for field technicians. Include a job list and photo upload. The pilot starts on 1 October. We will provide the icons. The interface should be user-friendly.",
+    "expected_confirmed": ["Android app", "field technicians", "job list", "photo upload", "1 October", "provide the icons"],
+    "expected_unclear": ["user-friendly"],
+    "expected_missing": ["budget", "acceptance_criteria"]
+  },
+  {
+    "id": "library",
+    "request": "The library needs a searchable catalogue with title and author filters. Librarians must be able to update records. Delivery is due 30 September. Acceptance requires searching 10,000 records in under two seconds.",
+    "expected_confirmed": ["searchable catalogue", "title and author filters", "update records", "30 September", "under two seconds"],
+    "expected_unclear": [],
+    "expected_missing": ["budget", "platform", "content_owner"]
+  },
+  {
+    "id": "portfolio",
+    "request": "I need a simple portfolio with an about page and a gallery. Visitors should be able to open each image. My studio will supply the copy. Budget is still being discussed.",
+    "expected_confirmed": ["about page", "gallery", "open each image", "supply the copy"],
+    "expected_unclear": ["simple", "Budget is still being discussed"],
+    "expected_missing": ["timeline", "platform", "acceptance_criteria"]
+  },
+  {
+    "id": "training",
+    "request": "Create a training portal for new employees. It needs video lessons and a quiz at the end of each lesson. HR will write the quizzes. We want a seamless experience and an affordable solution.",
+    "expected_confirmed": ["training portal", "new employees", "video lessons", "quiz at the end", "HR will write the quizzes"],
+    "expected_unclear": ["seamless", "affordable"],
+    "expected_missing": ["timeline", "budget", "platform", "acceptance_criteria"]
+  },
+  {
+    "id": "events",
+    "request": "We are launching an event directory. The list must be filterable by city and date. Organizers will provide event descriptions. Launch is 12 May, with a review on 5 May. Budget ceiling is £4,500.",
+    "expected_confirmed": ["event directory", "city and date", "provide event descriptions", "12 May", "5 May", "£4,500"],
+    "expected_unclear": [],
+    "expected_missing": ["platform", "acceptance_criteria", "target_users"]
+  },
+  {
+    "id": "reporting",
+    "request": "Our finance team needs a monthly revenue report in PDF. It must include totals by region. The existing system is Python. Please make the report sleek and professional. Finance will sign off when totals match the ledger.",
+    "expected_confirmed": ["monthly revenue report in PDF", "totals by region", "Python", "totals match the ledger"],
+    "expected_unclear": ["sleek", "professional"],
+    "expected_missing": ["timeline", "budget", "content_owner"]
+  },
+  {
+    "id": "non-project",
+    "request": "Hello, how are you doing today?",
+    "expected_confirmed": [],
+    "expected_unclear": [],
+    "expected_missing": ["pages", "features", "timeline", "budget", "platform", "content_owner", "acceptance_criteria", "target_users"]
+  }
+]
