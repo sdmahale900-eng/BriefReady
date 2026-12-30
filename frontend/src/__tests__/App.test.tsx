@@ -112,9 +112,10 @@ describe('review workspace', () => {
   it('renders logo in header and BriefReady title in hero section', () => {
     render(<App/>)
     const header = document.querySelector('header')!
-    const logo = within(header).getByRole('img', { name: 'BriefReady' })
-    expect(logo).toHaveAttribute('src', '/briefready-logo.png')
-    expect(within(header).queryByText('BriefReady')).not.toBeInTheDocument()
+    const brand = within(header).getByRole('link', { name: 'BriefReady service' })
+    expect(brand.querySelector('img')).toHaveAttribute('src', '/briefready-logo.png')
+    expect(within(header).getByText('BriefReady')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'sdmahale900@gmail.com' })).toHaveAttribute('href', 'mailto:sdmahale900@gmail.com')
     const hero = document.querySelector('.hero')!
     expect(within(hero as HTMLElement).getByRole('heading', { level: 1, name: 'BriefReady' })).toBeInTheDocument()
   })

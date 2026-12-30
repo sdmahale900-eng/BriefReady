@@ -35,9 +35,8 @@ export function InputPanel({ text, setText, onAnalyze, onClear, busy }: {
   ]
 
   return (
-    <main className="landing">
+    <main id="briefready-service" className="landing">
       <section className="hero">
-        <div className="eyebrow"><span className="eyebrow-dot"/> PROJECT INTAKE ASSISTANT</div>
         <h1 className="hero-brand">BriefReady</h1>
         <p className="hero-title">From vague request to ready brief.</p>
         <p className="hero-subtitle">
@@ -216,10 +215,6 @@ export function InputPanel({ text, setText, onAnalyze, onClear, busy }: {
           )}
         </section>
       </ScrollReveal>
-
-      <div className="landing-footer">
-        <Icon name="layers" size={15}/> Source-linked findings <span>·</span> Editable drafts <span>·</span> Dark &amp; light theme <span>·</span> No saved requests
-      </div>
     </main>
   )
 }

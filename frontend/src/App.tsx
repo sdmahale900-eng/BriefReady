@@ -1,3 +1,4 @@
+import { Footer } from './components/Footer'
 import { useEffect, useState } from 'react'
 import { Header } from './components/Header'
 import { InputPanel } from './components/InputPanel'
@@ -245,6 +246,7 @@ export default function App() {
           </div>
         </main>
       )}
+      <Footer/>
     </>
   )
 }
