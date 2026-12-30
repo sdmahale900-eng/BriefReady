@@ -172,7 +172,7 @@ export default function App() {
           {workspace.analysisMode === 'rule_based' && (
             <div className="fallback-notice" role="status">
               <Icon name="alert" size={18}/>
-              <span><strong>Rule-based analysis</strong> · The AI provider was unavailable. This draft uses local text rules and may need extra review.</span>
+              <span><strong>Rule-based analysis</strong> · The AI service or connection was unavailable. This draft uses local text rules and may need extra review.</span>
               <button className="quiet" onClick={analyze} disabled={busy}>Retry with AI</button>
             </div>
           )}
