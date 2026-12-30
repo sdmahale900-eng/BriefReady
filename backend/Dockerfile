@@ -6,4 +6,5 @@ RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home appu
 COPY app ./app
 USER appuser
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]
+# Configure --proxy-headers --forwarded-allow-ips=<trusted-proxy-ip> only when running behind a known reverse proxy.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]

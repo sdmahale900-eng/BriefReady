@@ -1,4 +1,5 @@
-import json
+import re
+from urllib.parse import quote as url_quote
 
 import httpx
 from pydantic import ValidationError
@@ -6,6 +7,13 @@ from pydantic import ValidationError
 from app.config import Settings
 from app.prompts import SYSTEM_PROMPT, user_prompt
 from app.schemas import ModelOutput
+
+FENCE_RE = re.compile(r"^\s*```(?:json)?\s*\n?(.*?)\n?\s*```\s*$", re.S | re.I)
+
+
+def _strip_code_fence(text: str) -> str:
+    match = FENCE_RE.match(text)
+    return match.group(1).strip() if match else text.strip()
 
 
 class ProviderError(Exception):
@@ -22,7 +30,7 @@ class LLMClient:
 
     async def analyze(self, text: str) -> ModelOutput:
         cfg = self.settings
-        key = getattr(cfg, cfg.llm_provider + "_api_key")
+        key = getattr(cfg, cfg.llm_provider + "_api_key", "").strip()
         if not key:
             raise ProviderError("The AI provider is not configured.")
         prompt = user_prompt(text)
@@ -33,11 +41,12 @@ class LLMClient:
                     if attempt:
                         instruction += "\nThe previous response was invalid. Return only valid JSON matching the schema."
                     if cfg.llm_provider == "gemini":
-                        url = f"https://generativelanguage.googleapis.com/v1beta/models/{cfg.llm_model}:generateContent"
+                        model_id = url_quote(cfg.llm_model, safe="-._")
+                        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent"
                         response = await client.post(url, headers={"x-goog-api-key": key}, json={
                             "systemInstruction": {"parts": [{"text": instruction}]},
                             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                            "generationConfig": {"responseMimeType": "application/json"},
+                            "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
                         })
                     else:
                         base = {"openai": "https://api.openai.com/v1",
@@ -46,6 +55,7 @@ class LLMClient:
                         response = await client.post(base + "/chat/completions",
                             headers={"Authorization": "Bearer " + key}, json={
                                 "model": cfg.llm_model,
+                                "temperature": 0,
                                 "messages": [{"role": "system", "content": instruction},
                                              {"role": "user", "content": prompt}],
                                 "response_format": {"type": "json_object"},
@@ -54,10 +64,16 @@ class LLMClient:
                     try:
                         payload = response.json()
                         if cfg.llm_provider == "gemini":
-                            content = "".join(p.get("text", "") for p in payload["candidates"][0]["content"]["parts"])
+                            candidates = payload.get("candidates") or []
+                            if not candidates:
+                                raise ProviderError("The AI provider returned no candidates.")
+                            parts = candidates[0].get("content", {}).get("parts") or []
+                            content = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
                         else:
                             content = payload["choices"][0]["message"]["content"]
-                        return ModelOutput.model_validate_json(content)
+                        if not isinstance(content, str) or not content.strip():
+                            raise ValueError("Empty content")
+                        return ModelOutput.model_validate_json(_strip_code_fence(content))
                     except (ValueError, KeyError, IndexError, TypeError, ValidationError):
                         if attempt:
                             raise ProviderError("The AI provider returned an invalid response.") from None

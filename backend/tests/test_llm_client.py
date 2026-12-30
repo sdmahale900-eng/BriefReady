@@ -54,3 +54,37 @@ def test_timeout_is_reported(monkeypatch):
     cfg = Settings(LLM_PROVIDER="openai", LLM_MODEL="test-model", openai_api_key="test-key")
     with pytest.raises(ProviderTimeout):
         asyncio.run(LLMClient(cfg).analyze("Build a website."))
+
+
+def test_strips_markdown_code_fence(monkeypatch):
+    def handle(request):
+        fenced = "```json\n" + json.dumps(EMPTY) + "\n```"
+        return httpx.Response(200, json={"choices": [{"message": {"content": fenced}}]})
+    original = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(handle), **kwargs))
+    cfg = Settings(LLM_PROVIDER="openai", LLM_MODEL="test-model", openai_api_key="test-key")
+    result = asyncio.run(LLMClient(cfg).analyze("Build a website."))
+    assert result.confirmed == []
+
+
+def test_empty_gemini_candidates_does_not_retry(monkeypatch):
+    calls = []
+    def handle(request):
+        calls.append(request)
+        return httpx.Response(200, json={"candidates": []})
+    original = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(handle), **kwargs))
+    cfg = Settings(LLM_PROVIDER="gemini", LLM_MODEL="test-model", gemini_api_key="test-key")
+    with pytest.raises(ProviderError):
+        asyncio.run(LLMClient(cfg).analyze("Build a website."))
+    assert len(calls) == 1
+
+
+def test_provider_override_does_not_reuse_other_provider_default(monkeypatch):
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.setenv("DEFAULT_LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("DEFAULT_LLM_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    cfg = Settings()
+    assert cfg.llm_provider == "openai"
+    assert cfg.llm_model == "gpt-4o-mini"

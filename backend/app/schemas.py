@@ -24,10 +24,57 @@ class AnalyzeRequest(StrictModel):
         return value
 
 
+CONFIRMED_ALIASES = {
+    "deliverables": "deliverable", "output": "deliverable", "artifact": "deliverable",
+    "features": "feature", "functionality": "feature", "capability": "feature",
+    "constraints": "constraint", "requirement": "constraint", "platform": "constraint", "tech": "constraint",
+    "deadline": "timeline", "date": "timeline", "schedule": "timeline", "milestone": "timeline",
+    "cost": "budget", "price": "budget", "pricing": "budget", "funding": "budget",
+    "owner": "responsibility", "content_owner": "responsibility", "role": "responsibility",
+    "users": "audience", "target_users": "audience", "user": "audience",
+}
+UNCLEAR_ALIASES = {
+    "visual": "style", "design": "style", "aesthetic": "style", "look": "style", "tone": "style",
+    "deadline": "timeline", "timing": "timeline", "date": "timeline", "schedule": "timeline",
+    "deliverable": "scope", "pages": "scope", "size": "scope",
+    "cost": "budget", "price": "budget", "pricing": "budget",
+    "performance": "quality", "usability": "quality", "ux": "quality",
+    "features": "feature", "functionality": "feature",
+}
+MISSING_ALIASES = {
+    "page": "pages", "page_count": "pages", "screens": "pages",
+    "feature": "features", "functionality": "features", "scope": "features",
+    "deadline": "timeline", "date": "timeline", "schedule": "timeline",
+    "cost": "budget", "price": "budget", "pricing": "budget",
+    "hosting": "platform", "tech": "platform", "stack": "platform", "technology": "platform",
+    "content": "content_owner", "owner": "content_owner", "copy_owner": "content_owner", "responsibility": "content_owner",
+    "acceptance": "acceptance_criteria", "definition_of_done": "acceptance_criteria", "done": "acceptance_criteria",
+    "audience": "target_users", "users": "target_users", "target_audience": "target_users",
+}
+
+
+def _normalize_category(value: object, valid: set[str], aliases: dict[str, str]) -> object:
+    if not isinstance(value, str):
+        return value
+    key = value.strip().lower().replace(" ", "_").replace("-", "_")
+    if key in valid:
+        return key
+    return aliases.get(key, "other")
+
+
 class Claim(StrictModel):
     category: ConfirmedCategory
     statement: str = Field(min_length=1, max_length=600)
     quote: str = Field(min_length=1, max_length=8000)
+
+    @field_validator("category", mode="before")
+    @classmethod
+    def normalize_category(cls, value: object) -> object:
+        return _normalize_category(
+            value,
+            {"deliverable", "feature", "constraint", "timeline", "budget", "responsibility", "audience", "other"},
+            CONFIRMED_ALIASES,
+        )
 
 
 class Ambiguity(StrictModel):
@@ -36,10 +83,28 @@ class Ambiguity(StrictModel):
     quote: str = Field(min_length=1, max_length=8000)
     reason: str = Field(min_length=1, max_length=600)
 
+    @field_validator("category", mode="before")
+    @classmethod
+    def normalize_category(cls, value: object) -> object:
+        return _normalize_category(
+            value,
+            {"style", "timeline", "scope", "budget", "quality", "feature", "other"},
+            UNCLEAR_ALIASES,
+        )
+
 
 class Gap(StrictModel):
     category: MissingCategory
     statement: str = Field(min_length=1, max_length=300)
+
+    @field_validator("category", mode="before")
+    @classmethod
+    def normalize_category(cls, value: object) -> object:
+        return _normalize_category(
+            value,
+            {"pages", "features", "timeline", "budget", "platform", "content_owner", "acceptance_criteria", "target_users", "other"},
+            MISSING_ALIASES,
+        )
 
     @model_validator(mode="before")
     @classmethod
@@ -73,13 +138,20 @@ class Question(StrictModel):
     related_quote: str | None = None
 
 
+class LLMExtractionSchema(StrictModel):
+    """Slim schema sent to the LLM — avoids wasting tokens on server-built fields."""
+    confirmed: list[Claim] = Field(max_length=80)
+    unclear: list[Ambiguity] = Field(max_length=80)
+    missing: list[Gap] = Field(max_length=40)
+
+
 class ModelOutput(StrictModel):
     confirmed: list[Claim] = Field(max_length=80)
     unclear: list[Ambiguity] = Field(max_length=80)
     missing: list[Gap] = Field(max_length=40)
-    sections: list[DraftSection] = Field(max_length=6)
-    checklist: list[Check] = Field(max_length=60)
-    questions: list[Question] = Field(max_length=40)
+    sections: list[DraftSection] = Field(default_factory=list, max_length=6)
+    checklist: list[Check] = Field(default_factory=list, max_length=60)
+    questions: list[Question] = Field(default_factory=list, max_length=40)
 
 
 class Span(StrictModel):

@@ -24,7 +24,7 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-Open http://localhost:5173. The API health endpoint is http://localhost:8000/api/health. On macOS or Linux, use `python3 -m venv .venv` and `.venv/bin/python` in place of the Windows interpreter path. Run the API from `backend/` so it loads `backend/.env`. Without a provider key, analysis returns an honest error.
+Open http://localhost:5173. The API health endpoint is http://localhost:8000/api/health. On macOS or Linux, use `python3 -m venv .venv` and `.venv/bin/python` in place of the Windows interpreter path. Run the API from `backend/` so it loads `backend/.env`. Without a provider key (with `ENABLE_RULE_FALLBACK=true`, the default), analysis uses the labelled rule-based extractor; set `ENABLE_RULE_FALLBACK=false` to return HTTP 502/504 errors instead.
 
 ## Configuration
 
@@ -37,6 +37,7 @@ Open http://localhost:5173. The API health endpoint is http://localhost:8000/api
 | `ALLOWED_ORIGINS` | `http://localhost:5173` | Comma-separated browser origins |
 | `RATE_LIMIT_PER_MINUTE` | 20 | Per-IP sliding-window limit per process |
 | `LLM_TIMEOUT_SECONDS` | 35 | Timeout per provider request |
+| `ENABLE_RULE_FALLBACK` | `true` | Use the labelled rule-based extractor on provider errors; set `false` to return HTTP 502/504 |
 | `VITE_API_URL` | empty | Frontend API origin. Empty uses the Vite development proxy. Set it to the deployed API origin for Vercel. |
 
 For example, set `LLM_PROVIDER=openai`, `LLM_MODEL=gpt-4o-mini` and `OPENAI_API_KEY` to switch to OpenAI. Other supported model examples include `llama-3.3-70b-versatile` for Groq and `openai/gpt-4o-mini` for OpenRouter. Availability depends on the provider account. Keep keys out of frontend variables and source control.

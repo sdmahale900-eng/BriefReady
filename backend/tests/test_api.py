@@ -75,9 +75,33 @@ def test_injection_cannot_close_xml_delimiter(client):
 def test_rate_limit(client, monkeypatch):
     monkeypatch.setattr(main, "limiter", RateLimiter(1))
     assert client.post("/api/analyze", json={"request_text": "Build a website."}).status_code == 200
-    assert client.post("/api/analyze", json={"request_text": "Build a website."}).status_code == 429
+    limited = client.post("/api/analyze", json={"request_text": "Build a website."},
+                          headers={"Origin": "http://localhost:5173"})
+    assert limited.status_code == 429
+    assert limited.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+
+def test_strict_mode_returns_error_on_provider_failure(client, monkeypatch):
+    monkeypatch.setattr(main.settings, "enable_rule_fallback", False)
+    main.app.dependency_overrides[main.get_client] = FailedClient
+    assert client.post("/api/analyze", json={"request_text": "Build a website."}).status_code == 502
+    main.app.dependency_overrides[main.get_client] = TimeoutClient
+    assert client.post("/api/analyze", json={"request_text": "Build a website."}).status_code == 504
 
 
 def test_oversized_payload(client):
     response = client.post("/api/analyze", content=b"x" * 131073)
     assert response.status_code == 413
+
+
+def test_rejects_non_json_content_type(client):
+    response = client.post("/api/analyze", content=b"Build a website.",
+                           headers={"Content-Type": "text/plain"})
+    assert response.status_code == 415
+
+
+def test_invalid_json_returns_clear_422(client):
+    response = client.post("/api/analyze", content=b"{bad",
+                           headers={"Content-Type": "application/json"})
+    assert response.status_code == 422
+    assert "JSON" in response.json()["detail"]

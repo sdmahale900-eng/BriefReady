@@ -13,7 +13,11 @@ export async function analyzeRequest(text: string): Promise<AnalysisResponse> {
       const body = await response.json().catch(() => ({})) as { detail?: string }
       throw new Error(body.detail || `Analysis failed (HTTP ${response.status}). Please try again.`)
     }
-    return await response.json() as AnalysisResponse
+    const data = await response.json() as Partial<AnalysisResponse>
+    if (!data || typeof data.request_text !== 'string' || !data.analysis || !data.brief || !data.verification_meta) {
+      throw new Error('Received an invalid response from the analysis service. Please try again.')
+    }
+    return data as AnalysisResponse
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') throw new Error('Analysis timed out. Please try again.')
     if (error instanceof TypeError) throw new Error('Cannot reach the analysis service. Check the connection and try again.')
